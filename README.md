@@ -14,7 +14,6 @@ Com ele, uma conveniência consegue vender no balcão, controlar produtos e esto
 - **Login:** configuração inicial da loja e do dono, depois login com usuário e senha. O dono tem acesso total e o operador só vê Vender, Preço e Caixa. Tem aba Usuários para cadastrar a equipe.
 - **Área do administrador (só o Expedito):** conta separada da loja, criada na primeira vez que abrir a "Área do administrador". O painel lista as lojas conectadas, com dono, usuários, quem está conectado agora e último acesso, produtos, vendas e total vendido. Dá para desconectar um usuário e bloquear ou liberar o acesso de uma loja. Bloquear desconecta todo mundo na hora e impede novos logins até liberar. O login da loja NÃO abre o painel, e o login do administrador NÃO abre o PDV da loja.
 - **Já tem um login? Entrar:** na tela de configuração inicial, quem já tem login vai direto para a tela de entrar, sem criar a loja de novo.
-- **Consultar preço sem login:** o cliente da conveniência não tem acesso ao sistema. Ele usa só a máquina de consultar preço, que não pede login. O link "Consultar preço (sem login)" fica na tela de entrar e na de configuração inicial.
 
 ## Como abrir / rodar
 
@@ -54,11 +53,11 @@ convenipro-code/
 
 ### O que cada arquivo faz
 
-- **index.html:** é a estrutura da página. Tem a tela de configuração inicial, a tela de login, as telas do administrador, a consulta de preço sem login, o painel do administrador e o sistema com as abas Vender, Preço, Produtos, Caixa, Relatórios e Usuários. O título da aba é "ConveniPro — Sistema de vendas" e a logo (CP) é o ícone da aba do navegador.
+- **index.html:** é a estrutura da página. Tem a tela de configuração inicial, a tela de login, as telas do administrador, o painel do administrador e o sistema com as abas Vender, Preço, Produtos, Caixa, Relatórios e Usuários. O título da aba é "ConveniPro — Sistema de vendas" e a logo (CP) é o ícone da aba do navegador.
 - **css/style.css:** é o visual. Cores, tamanho das letras, botões, o preço grande da consulta, a marca "CP vende" no topo e os cartões e selos do painel do administrador. O tema é verde.
 - **js/store.js:** é onde os dados moram. Ele cria os 10 produtos de exemplo, salva tudo no `localStorage` e tem funções para formatar valores em reais. Também guarda a conta do administrador, a lista de quem está conectado agora na loja e se a loja está bloqueada.
 - **js/auth.js:** é o sistema de login. Ele cria a loja e o dono no primeiro acesso, verifica usuário e senha depois, e deixa o dono cadastrar outros usuários. Também cria a conta do administrador, verifica o login do painel, desconecta usuários da loja e bloqueia ou libera o acesso da loja. A senha não fica salva em texto: fica guardada como um hash simples, só para aprender. Na versão final, a senha deve ser guardada com um método forte no servidor.
-- **js/app.js:** é o coração do sistema. Ele liga os botões, mostra as telas e as abas, monta o carrinho, calcula troco e lucro, baixa o estoque quando vende e monta os relatórios. Também monta o painel do administrador, com o resumo e a lista de lojas, e a consulta de preço sem login.
+- **js/app.js:** é o coração do sistema. Ele liga os botões, mostra as telas e as abas, monta o carrinho, calcula troco e lucro, baixa o estoque quando vende e monta os relatórios. Também monta o painel do administrador, com o resumo e a lista de lojas.
 
 ## Como funciona o login
 
@@ -87,9 +86,7 @@ Nesta versão de estudo, só existe 1 loja neste navegador, então o painel most
 
 ## O cliente da conveniência
 
-O cliente que compra na conveniência não tem login e não vê o sistema.
-
-Ele usa só a máquina de **consultar preço**, pelo link **"Consultar preço (sem login)"** na tela de entrar e na de configuração inicial. Lá ele digita o código ou o nome do produto e vê o preço bem grande, sem precisar de usuário nem senha.
+O cliente que compra na conveniência não tem login e não vê o sistema. A consulta de preço fica só dentro do sistema, na aba Preço, para quem já está logado (dono e operador): lá ele digita o código ou o nome do produto e vê o preço bem grande.
 
 ## Como funciona o leitor de código de barras
 

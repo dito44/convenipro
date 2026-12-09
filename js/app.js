@@ -56,17 +56,6 @@ function iniciar() {
   $('btn-entrar-admin').addEventListener('click', onEntrarAdmin);
   $('btn-sair-admin').addEventListener('click', () => { sairAdmin(); location.reload(); });
 
-  // Consultar preço sem login (para o cliente da conveniência).
-  // O cliente não tem login e não vê o sistema: só esta tela.
-  const abrirPrecoPublica = e => { e.preventDefault(); mostrarTela('preco-publica'); };
-  $('link-preco-config').addEventListener('click', abrirPrecoPublica);
-  $('link-preco-login').addEventListener('click', abrirPrecoPublica);
-  $('link-voltar-preco-publica').addEventListener('click', e => { e.preventDefault(); mostrarTela(dados.loja ? 'login' : 'config'); });
-  $('btn-consultar-preco-publica').addEventListener('click', consultarPrecoPublica);
-  $('busca-preco-publica').addEventListener('keydown', e => {
-    if (e.key === 'Enter') consultarPrecoPublica();
-  });
-
   // Atualiza o painel do administrador sozinho a cada 30 segundos,
   // mas só quando o painel estiver aberto.
   setInterval(() => {
@@ -116,7 +105,6 @@ function mostrarTela(qual) {
   $('tela-login').style.display = qual === 'login' ? 'block' : 'none';
   $('tela-admin-config').style.display = qual === 'admin-config' ? 'block' : 'none';
   $('tela-admin-login').style.display = qual === 'admin-login' ? 'block' : 'none';
-  $('tela-preco-publica').style.display = qual === 'preco-publica' ? 'block' : 'none';
   $('app').style.display = qual === 'app' ? 'block' : 'none';
   $('admin').style.display = qual === 'admin' ? 'block' : 'none';
 }
@@ -220,28 +208,6 @@ function onBloquearLoja() {
 function desconectarUsuarioAdmin(usuario) {
   desconectarUsuarioDaLoja(usuario);
   renderAdmin();
-}
-
-// ---------- CONSULTAR PREÇO SEM LOGIN ----------
-// Mesma consulta da aba Preço, mas sem pedir login.
-// É a única parte que o cliente da conveniência pode usar.
-function consultarPrecoPublica() {
-  dados = carregarDados();
-  const busca = $('busca-preco-publica').value.trim().toLowerCase();
-  const el = $('resultado-preco-publica');
-  if (!busca) { el.innerHTML = '<p>Digite o código ou o nome do produto.</p>'; return; }
-  const produto = dados.produtos.find(p =>
-    p.codigo === busca || p.nome.toLowerCase().includes(busca)
-  );
-  if (!produto) {
-    el.innerHTML = '<p class="mensagem-erro" style="text-align:center;font-size:22px">Produto não encontrado</p>';
-    return;
-  }
-  el.innerHTML =
-    '<div class="nome-produto-grande">' + produto.nome + '</div>' +
-    '<div class="preco-grande">' + dinheiro(produto.preco) + '</div>' +
-    '<div class="estoque-info">Código: ' + produto.codigo + ' • ' +
-    (produto.estoque > 0 ? 'Em estoque: ' + produto.estoque + ' un.' : 'Esgotado') + '</div>';
 }
 
 function entrarNoApp() {
