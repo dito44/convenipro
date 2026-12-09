@@ -16,10 +16,18 @@ document.addEventListener('DOMContentLoaded', iniciar);
 function iniciar() {
   dados = carregarDados();
   const sessao = usuarioLogado();
+  const sessaoAdmin = usuarioAdminLogado();
 
-  if (!dados.loja) {
+  // Se a loja foi bloqueada, a sessão da loja não vale mais.
+  if (sessao && dados.loja && dados.loja.bloqueada) {
+    sair();
+  }
+
+  if (sessaoAdmin) {
+    entrarNoAdmin();
+  } else if (!dados.loja) {
     mostrarTela('config');
-  } else if (!sessao) {
+  } else if (!usuarioLogado()) {
     mostrarTela('login');
   } else {
     entrarNoApp();
@@ -29,6 +37,41 @@ function iniciar() {
   $('btn-configurar').addEventListener('click', onConfigurar);
   $('btn-entrar').addEventListener('click', onEntrar);
   $('btn-sair').addEventListener('click', () => { sair(); location.reload(); });
+
+  // "Já tem um login? Entrar" — vai direto para o login sem criar loja de novo.
+  $('link-ja-tem-login').addEventListener('click', e => { e.preventDefault(); mostrarTela('login'); });
+  // Volta do login para a configuração inicial (para quem ainda não tem loja).
+  $('link-criar-loja').addEventListener('click', e => { e.preventDefault(); mostrarTela('config'); });
+
+  // "Área do administrador" — abre a configuração do admin na
+  // primeira vez, e o login do admin depois disso.
+  const abrirAdmin = e => { e.preventDefault(); mostrarTelaAdmin(); };
+  $('link-admin-config').addEventListener('click', abrirAdmin);
+  $('link-admin-login').addEventListener('click', abrirAdmin);
+  $('link-voltar-login-admin-config').addEventListener('click', e => { e.preventDefault(); mostrarTela('login'); });
+  $('link-voltar-login-admin').addEventListener('click', e => { e.preventDefault(); mostrarTela('login'); });
+
+  // Administrador: criar conta e entrar
+  $('btn-criar-admin').addEventListener('click', onCriarAdmin);
+  $('btn-entrar-admin').addEventListener('click', onEntrarAdmin);
+  $('btn-sair-admin').addEventListener('click', () => { sairAdmin(); location.reload(); });
+
+  // Consultar preço sem login (para o cliente da conveniência).
+  // O cliente não tem login e não vê o sistema: só esta tela.
+  const abrirPrecoPublica = e => { e.preventDefault(); mostrarTela('preco-publica'); };
+  $('link-preco-config').addEventListener('click', abrirPrecoPublica);
+  $('link-preco-login').addEventListener('click', abrirPrecoPublica);
+  $('link-voltar-preco-publica').addEventListener('click', e => { e.preventDefault(); mostrarTela(dados.loja ? 'login' : 'config'); });
+  $('btn-consultar-preco-publica').addEventListener('click', consultarPrecoPublica);
+  $('busca-preco-publica').addEventListener('keydown', e => {
+    if (e.key === 'Enter') consultarPrecoPublica();
+  });
+
+  // Atualiza o painel do administrador sozinho a cada 30 segundos,
+  // mas só quando o painel estiver aberto.
+  setInterval(() => {
+    if ($('admin').style.display !== 'none' && usuarioAdminLogado()) renderAdmin();
+  }, 30000);
 
   // Abas
   document.querySelectorAll('nav button').forEach(btn => {
@@ -71,12 +114,146 @@ function iniciar() {
 function mostrarTela(qual) {
   $('tela-config').style.display = qual === 'config' ? 'block' : 'none';
   $('tela-login').style.display = qual === 'login' ? 'block' : 'none';
+  $('tela-admin-config').style.display = qual === 'admin-config' ? 'block' : 'none';
+  $('tela-admin-login').style.display = qual === 'admin-login' ? 'block' : 'none';
+  $('tela-preco-publica').style.display = qual === 'preco-publica' ? 'block' : 'none';
   $('app').style.display = qual === 'app' ? 'block' : 'none';
+  $('admin').style.display = qual === 'admin' ? 'block' : 'none';
+}
+
+// Decide qual tela do administrador mostrar:
+// configuração na primeira vez, login depois disso.
+function mostrarTelaAdmin() {
+  dados = carregarDados();
+  mostrarTela(dados.admin ? 'admin-login' : 'admin-config');
+}
+
+function entrarNoAdmin() {
+  dados = carregarDados();
+  const sessao = usuarioAdminLogado();
+  if (!sessao) { mostrarTelaAdmin(); return; }
+  mostrarTela('admin');
+  $('admin-logado').textContent = sessao.nome + ' (administrador)';
+  renderAdmin();
+}
+
+function onCriarAdmin() {
+  const r = configurarAdmin(
+    $('adm-cfg-nome').value.trim(),
+    $('adm-cfg-usuario').value.trim(),
+    $('adm-cfg-senha').value
+  );
+  if (!r.ok) { $('erro-admin-config').textContent = r.erro; return; }
+  entrarNoAdmin();
+}
+
+function onEntrarAdmin() {
+  const r = fazerLoginAdmin($('adm-login-usuario').value.trim(), $('adm-login-senha').value);
+  if (!r.ok) { $('erro-admin-login').textContent = r.erro; return; }
+  entrarNoAdmin();
+}
+
+// ---------- PAINEL DO ADMINISTRADOR ----------
+function renderAdmin() {
+  dados = carregarDados();
+  const totalVendido = dados.vendas.reduce((s, v) => s + v.total, 0);
+  const conectados = dados.sessoesAtivas.length;
+  const lojas = dados.loja ? 1 : 0;
+
+  $('resumo-admin').innerHTML =
+    '<div class="resumo-item"><strong>' + lojas + '</strong><span>loja conectada</span></div>' +
+    '<div class="resumo-item"><strong>' + dados.usuarios.length + '</strong><span>usuários da loja</span></div>' +
+    '<div class="resumo-item"><strong>' + conectados + '</strong><span>conectado agora</span></div>' +
+    '<div class="resumo-item"><strong>' + dados.produtos.length + '</strong><span>produtos</span></div>' +
+    '<div class="resumo-item"><strong>' + dados.vendas.length + '</strong><span>vendas</span></div>' +
+    '<div class="resumo-item"><strong>' + dinheiro(totalVendido) + '</strong><span>total vendido</span></div>';
+
+  if (!dados.loja) {
+    $('lista-lojas-admin').innerHTML = '<p>Nenhuma loja cadastrada ainda. Quando uma loja criar a conta dela, ela aparece aqui.</p>';
+    return;
+  }
+
+  const dono = dados.usuarios.find(u => u.cargo === 'dono');
+  const ultimoAcesso = dados.loja.ultimoAcesso
+    ? new Date(dados.loja.ultimoAcesso).toLocaleString('pt-BR')
+    : 'Nunca';
+  const conectadosHtml = dados.sessoesAtivas.length
+    ? dados.sessoesAtivas.map(s =>
+        '<li>' + s.nome + ' (' + s.usuario + ' — ' + s.cargo + ') — desde ' +
+        new Date(s.conectadoEm).toLocaleString('pt-BR') +
+        ' <button onclick="desconectarUsuarioAdmin(\'' + s.usuario + '\')">Desconectar</button></li>'
+      ).join('')
+    : '<li>Ninguém conectado agora.</li>';
+
+  $('lista-lojas-admin').innerHTML =
+    '<div class="cartao-loja">' +
+    '<h3>' + dados.loja.nome + ' ' +
+    (dados.loja.bloqueada
+      ? '<span class="selo-bloqueado">Acesso bloqueado</span>'
+      : '<span class="selo-liberado">Acesso liberado</span>') + '</h3>' +
+    '<p><strong>Dono:</strong> ' + (dono ? dono.nome + ' (' + dono.usuario + ')' : '—') + '</p>' +
+    '<p><strong>Último acesso:</strong> ' + ultimoAcesso + '</p>' +
+    '<p><strong>Produtos:</strong> ' + dados.produtos.length +
+    ' • <strong>Vendas:</strong> ' + dados.vendas.length +
+    ' • <strong>Total vendido:</strong> ' + dinheiro(totalVendido) + '</p>' +
+    '<h4>Contas da loja</h4>' +
+    '<ul>' + dados.usuarios.map(u =>
+      '<li>' + u.nome + ' (' + u.usuario + ' — ' + u.cargo + ') — ' + (u.ativo ? 'Ativo' : 'Desativado') + '</li>'
+    ).join('') + '</ul>' +
+    '<h4>Conectado agora</h4>' +
+    '<ul>' + conectadosHtml + '</ul>' +
+    '<button class="' + (dados.loja.bloqueada ? 'btn-verde' : 'btn-vermelho') + '" onclick="onBloquearLoja()">' +
+    (dados.loja.bloqueada ? 'Liberar acesso' : 'Bloquear acesso') + '</button>' +
+    '<p>Bloquear desconecta todo mundo da loja na hora e impede novos logins até liberar.</p>' +
+    '</div>';
+}
+
+// Botão "Bloquear acesso" / "Liberar acesso" do painel.
+function onBloquearLoja() {
+  dados = carregarDados();
+  const r = bloquearLoja(!dados.loja.bloqueada);
+  if (!r.ok) { alert(r.erro); return; }
+  renderAdmin();
+}
+
+// Botão "Desconectar" ao lado de quem está conectado agora.
+function desconectarUsuarioAdmin(usuario) {
+  desconectarUsuarioDaLoja(usuario);
+  renderAdmin();
+}
+
+// ---------- CONSULTAR PREÇO SEM LOGIN ----------
+// Mesma consulta da aba Preço, mas sem pedir login.
+// É a única parte que o cliente da conveniência pode usar.
+function consultarPrecoPublica() {
+  dados = carregarDados();
+  const busca = $('busca-preco-publica').value.trim().toLowerCase();
+  const el = $('resultado-preco-publica');
+  if (!busca) { el.innerHTML = '<p>Digite o código ou o nome do produto.</p>'; return; }
+  const produto = dados.produtos.find(p =>
+    p.codigo === busca || p.nome.toLowerCase().includes(busca)
+  );
+  if (!produto) {
+    el.innerHTML = '<p class="mensagem-erro" style="text-align:center;font-size:22px">Produto não encontrado</p>';
+    return;
+  }
+  el.innerHTML =
+    '<div class="nome-produto-grande">' + produto.nome + '</div>' +
+    '<div class="preco-grande">' + dinheiro(produto.preco) + '</div>' +
+    '<div class="estoque-info">Código: ' + produto.codigo + ' • ' +
+    (produto.estoque > 0 ? 'Em estoque: ' + produto.estoque + ' un.' : 'Esgotado') + '</div>';
 }
 
 function entrarNoApp() {
   dados = carregarDados();
   const sessao = usuarioLogado();
+  // Se a loja foi bloqueada depois do login, sai na hora.
+  if (dados.loja && dados.loja.bloqueada) {
+    sair();
+    mostrarTela('login');
+    $('erro-login').textContent = 'Acesso da loja bloqueado pelo administrador.';
+    return;
+  }
   mostrarTela('app');
   $('nome-loja').textContent = dados.loja.nome;
   $('usuario-logado').textContent = sessao.nome + ' (' + sessao.cargo + ')';

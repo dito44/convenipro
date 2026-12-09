@@ -189,3 +189,80 @@ th { background: var(--verde-claro); }
 }
 
 .produto-botao strong { display: block; }
+
+/* ---------- Marca: logo CP + "CP vende" ---------- */
+.marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.marca-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-marca {
+  background: var(--verde);
+  color: white;
+  font-weight: bold;
+  font-size: 20px;
+  border-radius: 10px;
+  padding: 8px 10px;
+  flex-shrink: 0;
+}
+
+header .logo-marca { background: white; color: var(--verde-escuro); }
+
+/* Na tela de login a logo é verde sobre fundo branco. */
+.tela-centro .logo { color: var(--verde); }
+.tela-centro .logo span { color: var(--verde-escuro); }
+
+.slogan { text-align: center; color: var(--texto-fraco); margin: 4px 0 0; }
+.slogan strong { color: var(--verde); }
+
+.slogan-topo { color: var(--verde-claro); font-size: 14px; }
+.slogan-topo strong { color: white; }
+
+.link-centro { text-align: center; margin: 8px 0 0; }
+.link-centro a { color: var(--verde-escuro); font-weight: bold; }
+
+/* ---------- Painel do administrador ---------- */
+.resumo-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.resumo-item {
+  background: var(--verde-claro);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.resumo-item strong { display: block; font-size: 24px; color: var(--verde-escuro); }
+.resumo-item span { font-size: 14px; }
+
+.cartao-loja { border-top: 1px solid var(--borda); padding-top: 8px; }
+
+.selo-liberado {
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.selo-bloqueado {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}

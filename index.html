@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ConveniPro — Sistema de vendas para conveniência</title>
+  <title>ConveniPro — Sistema de vendas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2316a34a'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ECP%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <!-- TELA 1: CONFIGURAÇÃO INICIAL (primeiro acesso) -->
   <div id="tela-config" class="tela-centro" style="display:none">
-    <span class="logo">Conveni<span>Pro</span></span>
+    <div class="marca"><span class="logo-marca">CP</span><span class="logo">Conveni<span>Pro</span></span></div>
+    <p class="slogan"><strong>CP</strong> vende</p>
     <h2>Vamos configurar sua loja</h2>
     <p>É a primeira vez aqui. Crie a loja e o usuário do dono.</p>
     <label>Nome da loja</label>
@@ -24,11 +26,15 @@
     <br><br>
     <button id="btn-configurar" class="btn-verde" style="width:100%">Criar loja e entrar</button>
     <p id="erro-config" class="mensagem-erro"></p>
+    <p class="link-centro"><a href="#" id="link-ja-tem-login">Já tem um login? Entrar</a></p>
+    <p class="link-centro"><a href="#" id="link-admin-config">Área do administrador</a></p>
+    <p class="link-centro"><a href="#" id="link-preco-config">Consultar preço (sem login)</a></p>
   </div>
 
   <!-- TELA 2: LOGIN -->
   <div id="tela-login" class="tela-centro" style="display:none">
-    <span class="logo">Conveni<span>Pro</span></span>
+    <div class="marca"><span class="logo-marca">CP</span><span class="logo">Conveni<span>Pro</span></span></div>
+    <p class="slogan"><strong>CP</strong> vende</p>
     <h2>Entrar</h2>
     <label>Usuário</label>
     <input id="login-usuario" placeholder="Seu usuário">
@@ -37,14 +43,69 @@
     <br><br>
     <button id="btn-entrar" class="btn-verde" style="width:100%">Entrar</button>
     <p id="erro-login" class="mensagem-erro"></p>
+    <p class="link-centro"><a href="#" id="link-criar-loja">Ainda não tem uma loja? Criar loja</a></p>
+    <p class="link-centro"><a href="#" id="link-admin-login">Área do administrador</a></p>
+    <p class="link-centro"><a href="#" id="link-preco-login">Consultar preço (sem login)</a></p>
+  </div>
+
+  <!-- TELA 2B: CONFIGURAR ADMINISTRADOR (primeira vez) -->
+  <div id="tela-admin-config" class="tela-centro" style="display:none">
+    <div class="marca"><span class="logo-marca">CP</span><span class="logo">Conveni<span>Pro</span></span></div>
+    <p class="slogan"><strong>CP</strong> vende</p>
+    <h2>Área do administrador</h2>
+    <p>É a primeira vez aqui. Crie a sua conta de administrador. Ela é separada da loja: o login da loja não abre este painel, e este login não abre o PDV da loja.</p>
+    <label>Seu nome</label>
+    <input id="adm-cfg-nome" placeholder="Ex.: Expedito">
+    <label>Usuário do administrador</label>
+    <input id="adm-cfg-usuario" placeholder="Ex.: admin">
+    <label>Senha</label>
+    <input id="adm-cfg-senha" type="password" placeholder="Mínimo 4 caracteres">
+    <br><br>
+    <button id="btn-criar-admin" class="btn-verde" style="width:100%">Criar administrador e entrar</button>
+    <p id="erro-admin-config" class="mensagem-erro"></p>
+    <p class="link-centro"><a href="#" id="link-voltar-login-admin-config">Voltar para o login da loja</a></p>
+  </div>
+
+  <!-- TELA 2C: LOGIN DO ADMINISTRADOR -->
+  <div id="tela-admin-login" class="tela-centro" style="display:none">
+    <div class="marca"><span class="logo-marca">CP</span><span class="logo">Conveni<span>Pro</span></span></div>
+    <p class="slogan"><strong>CP</strong> vende</p>
+    <h2>Área do administrador</h2>
+    <p>Só o administrador do sistema entra aqui. O login da loja não abre este painel.</p>
+    <label>Usuário do administrador</label>
+    <input id="adm-login-usuario" placeholder="Seu usuário de administrador">
+    <label>Senha</label>
+    <input id="adm-login-senha" type="password" placeholder="Sua senha">
+    <br><br>
+    <button id="btn-entrar-admin" class="btn-verde" style="width:100%">Entrar no painel</button>
+    <p id="erro-admin-login" class="mensagem-erro"></p>
+    <p class="link-centro"><a href="#" id="link-voltar-login-admin">Voltar para o login da loja</a></p>
+  </div>
+
+  <!-- TELA 2D: CONSULTAR PREÇO SEM LOGIN (para o cliente da conveniência) -->
+  <div id="tela-preco-publica" class="tela-centro" style="display:none">
+    <div class="marca"><span class="logo-marca">CP</span><span class="logo">Conveni<span>Pro</span></span></div>
+    <p class="slogan"><strong>CP</strong> vende</p>
+    <h2>Consultar preço</h2>
+    <p>Você não precisa de login para consultar preço. O cliente da conveniência usa só esta tela — ele não tem acesso ao sistema.</p>
+    <label>Código ou nome do produto</label>
+    <input id="busca-preco-publica" placeholder="Código ou nome do produto">
+    <br><br>
+    <button id="btn-consultar-preco-publica" class="btn-verde" style="width:100%">Consultar</button>
+    <div id="resultado-preco-publica" style="margin-top:20px"></div>
+    <p class="link-centro"><a href="#" id="link-voltar-preco-publica">Voltar</a></p>
   </div>
 
   <!-- TELA 3: O SISTEMA -->
   <div id="app" style="display:none">
     <header>
-      <div>
-        <div class="logo">Conveni<span>Pro</span></div>
-        <div class="info" id="nome-loja"></div>
+      <div class="marca-topo">
+        <span class="logo-marca">CP</span>
+        <div>
+          <div class="logo">Conveni<span>Pro</span></div>
+          <div class="slogan-topo"><strong>CP</strong> vende</div>
+          <div class="info" id="nome-loja"></div>
+        </div>
       </div>
       <div class="info">
         <span id="usuario-logado"></span>
@@ -220,6 +281,37 @@
           </table>
         </div>
       </section>
+    </main>
+  </div>
+
+  <!-- TELA 4: PAINEL DO ADMINISTRADOR (só o Expedito) -->
+  <div id="admin" style="display:none">
+    <header>
+      <div class="marca-topo">
+        <span class="logo-marca">CP</span>
+        <div>
+          <div class="logo">Conveni<span>Pro</span></div>
+          <div class="slogan-topo"><strong>CP</strong> vende</div>
+        </div>
+      </div>
+      <div class="info">
+        <span id="admin-logado"></span>
+        <button id="btn-sair-admin" class="btn-branco">Sair</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="cartao">
+        <h2>Painel do administrador</h2>
+        <p>Só o administrador do sistema vê esta tela. O login da loja não abre este painel. Os dados atualizam sozinhos a cada 30 segundos.</p>
+        <div class="resumo-admin" id="resumo-admin"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Lojas conectadas</h2>
+        <p>Nesta versão de estudo, só existe 1 loja neste navegador. Na versão final, com servidor, todas as lojas que usam o sistema aparecem aqui.</p>
+        <div id="lista-lojas-admin"></div>
+      </div>
     </main>
   </div>
 
