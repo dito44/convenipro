@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConveniPro — Sistema de vendas para conveniência</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TELA 1: CONFIGURAÇÃO INICIAL (primeiro acesso) -->
+  <div id="tela-config" class="tela-centro" style="display:none">
+    <span class="logo">Conveni<span>Pro</span></span>
+    <h2>Vamos configurar sua loja</h2>
+    <p>É a primeira vez aqui. Crie a loja e o usuário do dono.</p>
+    <label>Nome da loja</label>
+    <input id="cfg-loja" placeholder="Ex.: Conveniência do Expedito">
+    <label>Seu nome (dono)</label>
+    <input id="cfg-nome" placeholder="Ex.: Expedito">
+    <label>Usuário</label>
+    <input id="cfg-usuario" placeholder="Ex.: dono">
+    <label>Senha</label>
+    <input id="cfg-senha" type="password" placeholder="Mínimo 4 caracteres">
+    <br><br>
+    <button id="btn-configurar" class="btn-verde" style="width:100%">Criar loja e entrar</button>
+    <p id="erro-config" class="mensagem-erro"></p>
+  </div>
+
+  <!-- TELA 2: LOGIN -->
+  <div id="tela-login" class="tela-centro" style="display:none">
+    <span class="logo">Conveni<span>Pro</span></span>
+    <h2>Entrar</h2>
+    <label>Usuário</label>
+    <input id="login-usuario" placeholder="Seu usuário">
+    <label>Senha</label>
+    <input id="login-senha" type="password" placeholder="Sua senha">
+    <br><br>
+    <button id="btn-entrar" class="btn-verde" style="width:100%">Entrar</button>
+    <p id="erro-login" class="mensagem-erro"></p>
+  </div>
+
+  <!-- TELA 3: O SISTEMA -->
+  <div id="app" style="display:none">
+    <header>
+      <div>
+        <div class="logo">Conveni<span>Pro</span></div>
+        <div class="info" id="nome-loja"></div>
+      </div>
+      <div class="info">
+        <span id="usuario-logado"></span>
+        <button id="btn-sair" class="btn-branco">Sair</button>
+      </div>
+    </header>
+
+    <nav>
+      <button data-aba="vender">Vender</button>
+      <button data-aba="preco">Preço</button>
+      <button data-aba="produtos">Produtos</button>
+      <button data-aba="caixa">Caixa</button>
+      <button data-aba="relatorios">Relatórios</button>
+      <button data-aba="usuarios">Usuários</button>
+    </nav>
+
+    <main>
+      <!-- VENDER -->
+      <section id="aba-vender" class="aba">
+        <div class="cartao">
+          <h2>Vender — PDV</h2>
+          <label>Código de barras — passe o leitor</label>
+          <input id="campo-codigo-barras" placeholder="Bipe o produto aqui">
+          <p id="msg-bipe"></p>
+          <label>Buscar produto por nome ou código</label>
+          <input id="busca-venda" placeholder="Ex.: coca ou 101">
+          <div id="grade-produtos" class="grade-produtos"></div>
+        </div>
+
+        <div class="cartao">
+          <h3>Carrinho</h3>
+          <table>
+            <thead><tr><th>Produto</th><th>Preço</th><th>Qtd.</th><th>Total</th><th></th></tr></thead>
+            <tbody id="lista-carrinho"></tbody>
+          </table>
+          <div class="total-linha"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+          <label>Desconto (R$)</label>
+          <input id="input-desconto" type="number" min="0" step="0.01" value="">
+          <label>Pagamento</label>
+          <select id="select-pagamento">
+            <option value="dinheiro">Dinheiro</option>
+            <option value="pix">Pix</option>
+            <option value="cartao-debito">Cartão de débito</option>
+            <option value="cartao-credito">Cartão de crédito</option>
+          </select>
+          <label>Valor recebido (só para dinheiro)</label>
+          <input id="campo-recebido" type="number" min="0" step="0.01">
+          <div class="total-linha"><span>Troco</span><span id="valor-troco">—</span></div>
+          <div class="total-linha destaque"><span>Total</span><span id="total-venda">R$ 0,00</span></div>
+          <button id="btn-finalizar" class="btn-verde">Finalizar venda</button>
+          <p id="msg-venda" class="mensagem-ok"></p>
+        </div>
+      </section>
+
+      <!-- PREÇO -->
+      <section id="aba-preco" class="aba">
+        <div class="cartao">
+          <h2>Consultar preço</h2>
+          <p>Digite o código ou o nome do produto, ou bipe o código de barras.</p>
+          <input id="busca-preco" placeholder="Código ou nome do produto">
+          <br><br>
+          <button id="btn-consultar-preco" class="btn-verde">Consultar</button>
+          <div id="resultado-preco" style="margin-top:20px"></div>
+        </div>
+      </section>
+
+      <!-- PRODUTOS -->
+      <section id="aba-produtos" class="aba">
+        <div class="cartao">
+          <h2>Produtos</h2>
+          <label>Código</label>
+          <input id="prod-codigo" placeholder="Ex.: 101">
+          <label>Nome</label>
+          <input id="prod-nome" placeholder="Ex.: Coca-Cola Lata 350ml">
+          <label>Preço de custo (R$)</label>
+          <input id="prod-custo" type="number" min="0" step="0.01">
+          <label>Preço de venda (R$)</label>
+          <input id="prod-preco" type="number" min="0" step="0.01">
+          <label>Estoque</label>
+          <input id="prod-estoque" type="number" min="0" step="1">
+          <label>Estoque mínimo (aviso)</label>
+          <input id="prod-minimo" type="number" min="0" step="1" value="5">
+          <br><br>
+          <button id="btn-salvar-produto" class="btn-verde">Cadastrar produto</button>
+          <button id="btn-cancelar-edicao" class="btn-cinza" style="display:none">Cancelar edição</button>
+          <p id="msg-produto" class="mensagem-ok"></p>
+        </div>
+        <div class="cartao">
+          <table>
+            <thead><tr><th>Código</th><th>Nome</th><th>Custo</th><th>Preço</th><th>Margem</th><th>Estoque</th><th></th></tr></thead>
+            <tbody id="tabela-produtos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CAIXA -->
+      <section id="aba-caixa" class="aba">
+        <div class="cartao">
+          <h2>Caixa</h2>
+          <p id="caixa-status">Caixa fechado</p>
+          <label>Valor de abertura (R$)</label>
+          <input id="input-abertura" type="number" min="0" step="0.01" value="100">
+          <br><br>
+          <button id="btn-abrir-caixa" class="btn-verde">Abrir caixa</button>
+          <div id="caixa-aberto-area" style="display:none">
+            <div class="total-linha"><span>Vendas de hoje</span><span id="total-vendas-hoje">R$ 0,00</span></div>
+            <div class="total-linha destaque"><span>Esperado na gaveta</span><span id="total-gaveta">R$ 0,00</span></div>
+            <label>Sangria — retirar dinheiro (R$)</label>
+            <input id="input-sangria" type="number" min="0" step="0.01">
+            <br><br>
+            <button id="btn-sangria" class="btn-cinza">Registrar sangria</button>
+            <br><br>
+            <label>Suprimento — colocar troco (R$)</label>
+            <input id="input-suprimento" type="number" min="0" step="0.01">
+            <br><br>
+            <button id="btn-suprimento" class="btn-cinza">Registrar suprimento</button>
+            <h3>Movimentos</h3>
+            <ul id="lista-movimentos"></ul>
+            <label>Valor contado na gaveta para fechar (R$)</label>
+            <input id="input-fechamento" type="number" min="0" step="0.01">
+            <br><br>
+            <button id="btn-fechar-caixa" class="btn-vermelho">Fechar caixa</button>
+            <p id="msg-caixa" class="mensagem-ok"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELATÓRIOS -->
+      <section id="aba-relatorios" class="aba">
+        <div class="cartao">
+          <h2>Relatórios</h2>
+          <label>Período</label>
+          <select id="select-periodo">
+            <option value="hoje">Hoje</option>
+            <option value="semana">Últimos 7 dias</option>
+            <option value="mes">Últimos 30 dias</option>
+          </select>
+          <div class="total-linha"><span>Total vendido</span><span id="rel-total">R$ 0,00</span></div>
+          <div class="total-linha"><span>Nº de vendas</span><span id="rel-vendas">0</span></div>
+          <div class="total-linha"><span>Ticket médio</span><span id="rel-ticket">R$ 0,00</span></div>
+          <div class="total-linha"><span>Lucro estimado</span><span id="rel-lucro">R$ 0,00</span></div>
+          <h3>Por forma de pagamento</h3>
+          <ul id="rel-pagamentos"></ul>
+          <h3>Mais vendidos</h3>
+          <ul id="rel-mais-vendidos"></ul>
+        </div>
+      </section>
+
+      <!-- USUÁRIOS -->
+      <section id="aba-usuarios" class="aba">
+        <div class="cartao">
+          <h2>Usuários</h2>
+          <p>Só o dono vê esta aba.</p>
+          <label>Nome</label>
+          <input id="user-nome" placeholder="Ex.: Maria">
+          <label>Usuário</label>
+          <input id="user-usuario" placeholder="Ex.: caixa1">
+          <label>Senha</label>
+          <input id="user-senha" type="password">
+          <label>Cargo</label>
+          <select id="user-cargo">
+            <option value="operador">Operador (Vender, Preço e Caixa)</option>
+            <option value="dono">Dono (acesso total)</option>
+          </select>
+          <br><br>
+          <button id="btn-add-usuario" class="btn-verde">Cadastrar usuário</button>
+          <p id="msg-usuario" class="mensagem-ok"></p>
+        </div>
+        <div class="cartao">
+          <table>
+            <thead><tr><th>Nome</th><th>Usuário</th><th>Cargo</th><th>Status</th><th></th></tr></thead>
+            <tbody id="tabela-usuarios"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
